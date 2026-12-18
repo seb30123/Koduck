@@ -1,4 +1,4 @@
-# Koduck 3
+# Koduck
 
 Koduck is a Linux browser launcher that opens every browsing session in its own isolated silo, so that websites cannot link one session to another or to your real IP address. Each silo is a Cloud Hypervisor micro-VM with no network card, a read-only system and a memory-only home directory, destroyed when the silo is closed. Inside it runs a hardened browser engine (Camoucat, based on Firefox, or Camouwolf, based on Chromium) that presents a complete fingerprint drawn from real-world data: user agent, platform, screen, languages, time zone, fonts and WebGL renderer. All traffic leaves the silo through a per-silo SOCKS relay on the host, over a network chain such as Tor alone or Tor followed by a residential proxy, with Tor circuits and proxy sessions kept separate for every silo. An internal probe checks what a web page actually sees against the intended identity, and every silo receives a risk grade from A to E on each axis (network, isolation, fingerprint, host, usage), the overall grade being the worst axis. Koduck does not make you anonymous on its own: your accounts, your schedule and your behaviour can still identify you.
 
