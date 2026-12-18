@@ -10,7 +10,6 @@ Koduck is a Linux browser launcher that opens every browsing session in its own 
 - Free disk space: about 6 GB for the Firefox image, about 10 GB more while building the Chromium image.
 - Tor, for the default network chain.
 
-The command-line messages are in French.
 
 ## 1. Install
 
