@@ -1,0 +1,5 @@
+[Unit]
+Description=Silo Koduck (sans réseau, sans connexion locale)
+Requires=koduck-agent.service
+After=koduck-agent.service
+AllowIsolate=yes

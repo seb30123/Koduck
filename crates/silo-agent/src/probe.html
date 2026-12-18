@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Silo</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;margin:3em auto;max-width:36em;color:#222}h1{font-size:1.3em}.ok{color:#176b2c}.ko{color:#a11}code{font-size:.9em}</style>
+</head><body>
+<h1>Vérification du silo</h1>
+<p id="s">Mesure en cours…</p>
+<p>Cette page est servie à l'intérieur du silo. Elle mesure ce que voit un site et l'envoie au démon Koduck, qui le compare à l'identité voulue. Une fois la vérification faite, utilisez la barre d'adresse pour naviguer.</p>
+<script>
+(async () => {
+  const s = document.getElementById("s");
+  const send = (r) => fetch("/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(r), keepalive: true });
+  const r = {
+    phase: "local",
+    user_agent: navigator.userAgent,
+    platform: navigator.platform,
+    languages: Array.from(navigator.languages || []),
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    screen_width: screen.width,
+    screen_height: screen.height,
+    color_depth: screen.colorDepth,
+    device_pixel_ratio: window.devicePixelRatio,
+    hardware_concurrency: navigator.hardwareConcurrency,
+    webdriver: navigator.webdriver === true,
+    webgl_renderer: null,
+    ip_seen: null,
+  };
+  try {
+    const gl = document.createElement("canvas").getContext("webgl");
+    const ext = gl && gl.getExtension("WEBGL_debug_renderer_info");
+    r.webgl_renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : (gl ? gl.getParameter(gl.RENDERER) : null);
+  } catch (e) {}
+  // Polices visibles : largeur d'un texte dans la police testée, comparée aux trois génériques.
+  try {
+    const ctx = document.createElement("canvas").getContext("2d");
+    const txt = "mmmmmmmmmmlli1WQ@#&";
+    const w = (f) => { ctx.font = "72px " + f; return ctx.measureText(txt).width; };
+    const base = ["monospace", "serif", "sans-serif"].map((g) => [g, w(g)]);
+    r.fonts = {};
+    for (const name of ["Segoe UI", "Calibri", "Consolas", "Helvetica Neue", "Menlo", "Cantarell", "Ubuntu", "DejaVu Sans"]) {
+      r.fonts[name] = base.some(([g, bw]) => w("'" + name + "', " + g) !== bw);
+    }
+  } catch (e) {}
+  // 1. Mesure locale envoyée tout de suite : quitter la page ensuite ne la perd plus.
+  try { await send(r); } catch (e) {}
+  s.className = "ok";
+  s.textContent = "Mesure envoyée. Vérification de l'IP de sortie… (vous pouvez déjà naviguer)";
+  // 2. IP vue à travers la chaîne (Tor peut être lent ; ipify refuse souvent Tor).
+  for (const u of ["https://check.torproject.org/api/ip", "https://api.ipify.org?format=json"]) {
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 12000);
+      const j = await (await fetch(u, { signal: ctl.signal, cache: "no-store" })).json();
+      clearTimeout(t);
+      r.ip_seen = j.ip || j.IP || null;
+      if (r.ip_seen) break;
+    } catch (e) {}
+  }
+  if (r.ip_seen) {
+    r.phase = "ip";
+    try { await send(r); } catch (e) {}
+    s.textContent = "Mesure complète envoyée au démon (koduck silo risk).";
+  } else {
+    s.textContent = "Mesure envoyée ; l'IP vue par la page n'a pas pu être lue (la sortie reste vérifiée par le démon).";
+  }
+})();
+</script>
+</body></html>

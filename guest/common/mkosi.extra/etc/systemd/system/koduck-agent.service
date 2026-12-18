@@ -1,0 +1,17 @@
+[Unit]
+Description=Agent du silo Koduck
+DefaultDependencies=no
+After=systemd-tmpfiles-setup.service local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/silo-agent --transport vsock
+# Pas de journald dans le silo : la sortie de l'agent va sur la console série,
+# que l'hôte enregistre (koduck silo logs <id>).
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/console
+TTYReset=no
+TTYVHangup=no
+Restart=no
+# À la fin du moteur, l'agent éteint la VM.

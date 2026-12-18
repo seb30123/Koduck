@@ -1,0 +1,13 @@
+[package]
+name = "koduck"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+koduck-core = { path = "../koduck-core" }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+libc.workspace = true
+rand.workspace = true

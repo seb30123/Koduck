@@ -1,0 +1,20 @@
+koduck 3 — navigation par silos d'isolation maximale
+
+  koduck init                        écrit ~/.config/koduck/koduck.toml (exemple commenté)
+  koduck doctor                      bilan de l'hôte, sans créer de silo
+  koduck policy [--profile P]        politique compilée (standard | fort | maximal)
+  koduck engines                     catalogue des moteurs
+  koduck daemon                      démon au premier plan (sinon démarré tout seul par « silo »)
+  koduck daemon stop                 arrêt du démon (détruit ses silos)
+  koduck silo new [--chain C] [--country CC] [--engine E] [--pin NOM]
+  koduck silo list                   silos ouverts et leur note
+  koduck silo risk <id>              détail du risque, règle par règle
+  koduck silo test                   essai complet d'un silo jetable (VM, navigateur, sonde), puis destruction
+  koduck silo logs <id>              journaux du silo (VMM, console de la VM, démon)
+  koduck silo close <id>             destruction du silo
+  koduck silo pins                   silos épinglés
+  koduck view <id>                   affichage du silo (TigerVNC)
+  koduck net check [--chain C]       diagnostic de la chaîne, saut par saut, et IP de sortie
+  koduck audit [--days N]            journal d'audit, chaîne vérifiée
+
+Option commune : --config <fichier>

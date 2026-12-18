@@ -1,0 +1,67 @@
+# Koduck 3 — configuration d'exemple (~/.config/koduck/koduck.toml)
+# En profil maximal, une valeur plus faible que la politique compilée est refusée au chargement.
+
+profile = "maximal"              # standard | fort | maximal
+
+[engines]
+selection = "weighted"           # weighted | fixed | round-robin
+# fixed = "camoucat"
+# Pour le backend ns seulement (dans une VM, le chemin est fixé par l'image) :
+# camoucat_path = "/home/moi/.cache/camoucat/browsers/official/159.0-beta.48/camoucat-bin"
+# camouwolf_path = "/opt/camouwolf/chrome"
+
+[isolation]
+backend = "vm"                   # vm | ns ; maximal exige vm
+max_silos = "auto"
+memory_mb = 1024                 # plancher compilé : 768 en maximal
+
+[isolation.vm]
+# cloud_hypervisor = "/usr/bin/cloud-hypervisor"
+# kernel = "/var/lib/koduck/vmlinux"
+# kernel_sha256 = "…"
+# image_firefox = "/var/lib/koduck/guest-firefox.img"
+# image_firefox_sha256 = "…"
+# image_chromium = "/var/lib/koduck/guest-chromium.img"
+# image_chromium_sha256 = "…"
+
+[network]
+# Chaîne active. « tor » marche tout de suite (sudo systemctl start tor).
+# Le profil maximal exige deux opérateurs indépendants : remplacez resi-1 par un vrai proxy
+# puis mettez default_chain = "tor-residentiel".
+default_chain = "tor"
+
+[[network.operators]]
+name = "tor"
+kind = "tor"
+url = "127.0.0.1:9050"
+exit_type = "tor"
+
+[[network.operators]]
+name = "resi-1"
+kind = "socks5"
+url = "socks5h://user-{session}:motdepasse@gw.exemple.net:1080"   # {session} = session collante propre au silo
+# Exemples réels (remplacez identifiant et mot de passe ; pays au choix) :
+#   IPRoyal     : socks5h://IDENTIFIANT:MOTDEPASSE_country-fr_session-{session8}_lifetime-24h@geo.iproyal.com:32325
+#   DataImpulse : socks5h://IDENTIFIANT__cr.fr;sessid.{session}:MOTDEPASSE@gw.dataimpulse.com:824
+# {session8} = 8 caractères (IPRoyal exige exactement 8).
+independent_of = ["tor"]          # déclaration de l'utilisateur, affichée comme hypothèse
+exit_type = "residential"
+
+[[network.chains]]
+name = "tor-residentiel"
+hops = ["tor", "resi-1"]
+
+[[network.chains]]
+name = "tor"
+hops = ["tor"]
+
+[identity]
+country = "FR"                   # contraint la langue et le fuseau
+os_claim = "auto"                # auto = Windows (la foule) ; risque EMP-OS-01 affiché
+# rare_threshold = 0.005         # peut seulement monter en maximal
+
+[usage]
+# Imposés en maximal : blocage des pages de connexion connues, presse-papiers explicite, pas d'audio.
+# block_known_logins = true
+# clipboard = "explicit"
+# audio = false
